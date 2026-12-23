@@ -4,6 +4,7 @@
 
 Complete resolution of **Open Problem 1** (QIQCOP [`op_e432fc5ff73e63be`](https://qiqc-op.com/problem/op_e432fc5ff73e63be/)) and **Open Problem 2** of Y. Xu and X. Wang, *Controlled jump in the Clifford hierarchy* ([arXiv:2602.22201](https://arxiv.org/abs/2602.22201), 2026), with standalone machine-checked **Lean 4 (`v4.33.1`)** proofs (zero Mathlib, zero `sorry`, zero `native_decide`) and an independent strict Python verification suite.
 
+- **Archival Preprint (Zenodo):** [doi:10.5281/zenodo.25560103](https://doi.org/10.5281/zenodo.25560103) (Concept DOI: [10.5281/zenodo.25560102](https://doi.org/10.5281/zenodo.25560102))
 - **Manuscript:** [`paper/main.pdf`](paper/main.pdf) ([`paper/main.tex`](paper/main.tex), 13 pages, compiled with zero warnings)
 - **Lean 4 Proofs:** [`lean/`](lean/) (6 standalone modules, master axiom audit in [`lean/MainTheorems.lean`](lean/MainTheorems.lean))
 - **Verification Script:** [`verify.sh`](verify.sh) and [`scripts/verify_all.py`](scripts/verify_all.py)
