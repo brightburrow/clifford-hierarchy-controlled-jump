@@ -1,0 +1,547 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdftitle={Sharp Controlled-Jump Phase Transition and Linear Pauli Periodicity in the Qubit Clifford Hierarchy},pdfauthor={BrightBurrow Labs}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\ctrl}{\mathrm{ctrl}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\CNOT}{\mathrm{CNOT}}
+\newcommand{\Toff}{\mathrm{TOF}}
+\newcommand{\band}{\mathbin{\&}}
+\newcommand{\bor}{\mathbin{|}}
+
+\title{\bfseries Sharp Controlled-Jump Phase Transition and Linear Pauli Periodicity\\ in the Qubit Clifford Hierarchy}
+\author{BrightBurrow Labs\\
+\small\href{https://brightburrowlabs.com}{https://brightburrowlabs.com} \;\textbar\; \href{mailto:research@brightburrowlabs.com}{research@brightburrowlabs.com}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve both Open Problem~1 (QIQCOP \texttt{op\_e432fc5ff73e63be}) and Open Problem~2 of Xu and Wang (\emph{Controlled jump in the Clifford hierarchy}, arXiv:2602.22201, 2026), establishing a sharp boundedness phase transition for controlled non-Clifford gates and an exponential separation in Pauli periodicity between levels~$2$ and~$3$ of the qubit Clifford hierarchy.
+
+Let $L(n,k,m) := \max\{\ell_{n+1}(CU) : U \in \cC_k(n),\, m(U)=m,\, CU \in \cC_\infty(n+1)\}$ denote the highest Clifford-hierarchy level attainable by coherently controlling an $n$-qubit target at level~$k$ with strict Pauli periodicity $m(U) = \min\{t \ge 0 : U^{2^t} \in \cP_n\}$ (phases in $\{\pm 1, \pm i\}$).
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Exact collapse at $m=1$:} For every $k \ge 2$ and every $n \ge 1$, $L(n,k,1) = k + 1$. Thus Pauli-periodic involutions ($U^2 \in \cP_n$) never gain more than a single level under coherent control, independently of~$n$.
+  \item \textbf{Sharp unboundedness for all $k \ge 3$ and $m \ge 2$:} For every $k \ge 3$ and every $m \ge 2$, $L(n,k,m)$ is unbounded as $n \to \infty$. Specifically, an explicit depth-$3$ dihedral permutation family $V_r \in \cC_3(r+1)$ satisfies $V_r^4 = I$, $m(V_r)=2$, $C(V_r) \in \cC_\infty(r+2)$, and $\ell_{r+2}(C(V_r)) \ge \lceil \log_2 r \rceil + 3 \to \infty$; tensoring with pure permutations extends this unboundedness to all $k \ge 3$, $m \ge 2$ under both strict and phase-normalized periodicity.
+  \item \textbf{Nilpotency criterion and resolution of the HRT26 dichotomy:} Every strictly lower-unitriangular permutation $\pi \in \cT_n$ lies inside a finite $2$-group $\cG_n \supseteq \cP_n$ with an explicit ascending central series of length~$2^{n+1}$, forcing $U_\pi \in \cC_\infty(n)$ and $C(U_\pi) \in \cC_\infty(n+1)$ unconditionally. In particular, for the He--Robitaille--Tan staircase family $U_k \in \cC_3(2^k-1)$ ($k \ge 3$), $C(U_k) \in \cC_\infty(2^k)$ and $\ell_{2^k}(C(U_k)) \ge k + 2$ for all $k \ge 3$.
+  \item \textbf{Linear Pauli periodicity at level~$3$ and exponential bypass of Clifford overhead:} Answering Open Problem~2 affirmatively at the very first non-Clifford level $k=3$, we construct a closed-form bipartite commuting-Toffoli circuit family $U_M \in \cC_3(n_M) \cap \cT_{n_M}$ ($M \ge 4$) on $n_M < 9M$ qubits with exact Pauli periodicity $m(U_M) = M + 1$, giving $m_{\max}^{\mathrm{perm}}(n,3) > n/9 + 2$ for all $n \ge 11$ (asymptotically optimal $\Theta(n)$ among permutation gates) and $\ell_{n_M+1}(C(U_M)) \ge M + 3 = \Omega(n)$. This strictly beats Xu and Wang's optimal Clifford bound $\lceil \log_2(2n)\rceil$ starting at $n=16$ qubits ($m(U_5)=6 > 5$) and reduces the qubit overhead for catalyzed logical phase gates $Z^{1/2^M}$ inside $\cC_\infty$ from exponential ($n \ge 2^{M-2}+1$) to linear ($n < 9M$) with $O(M)$ exact Clifford+$T$ gates.
+\end{enumerate}
+All core algebraic, group-theoretic, combinatorial, and divided-power theorems are machine-checked in standalone Lean~4 (\texttt{v4.33.1}, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}) and corroborated by an independent strict Python verification suite.
+\end{abstract}
+
+% =============================================================================
+\section{Introduction and Summary of Main Results}
+% =============================================================================
+
+The qubit Clifford hierarchy $\{\cC_k(n)\}_{k \ge 1}$, introduced by Gottesman and Chuang~\cite{GC99}, stratifies multi-qubit unitaries by iterated conjugation of the $n$-qubit Pauli group $\cP_n$:
+\begin{equation}
+  \cC_1(n) := \cP_n,
+  \qquad
+  \cC_{k+1}(n) := \bigl\{U \in U(2^n) : U P U^\dagger \in \cC_k(n)\ \text{for all } P \in \cP_n\bigr\},
+  \qquad k \ge 1,
+  \label{eq:hierarchy}
+\end{equation}
+where $\cP_n = \{\omega P_1 \otimes \cdots \otimes P_n : \omega \in \{\pm 1, \pm i\},\, P_j \in \{I,X,Y,Z\}\}$ uses the discrete four-element phase convention~\cite{XW26}. We write $\cC_\infty(n) := \bigcup_{k \ge 1} \cC_k(n)$ and denote the exact level of $V \in \cC_\infty(n)$ by $\ell_n(V) := \min\{k \ge 1 : V \in \cC_k(n)\}$.
+
+Given a target gate $U \in U(2^n)$, adding a coherent control qubit produces $CU := |0\rangle\langle 0| \otimes I_{2^n} + |1\rangle\langle 1| \otimes U \in U(2^{n+1})$. Anderson and Weippert~\cite{AW24} showed that $CU \in \cC_\infty(n+1)$ requires $U \in \cC_\infty(n)$ and $U^{2^t} \in \cP_n$ for some $t \ge 0$, while Surti, Daguerre, and Kim~\cite{SDK26} showed that for Clifford targets $U \in \cC_2(n)$, $CU \in \cC_3(n+1)$ holds if and only if $U^2 \in \cP_n$. Recently, Xu and Wang~\cite{XW26} introduced the \emph{Pauli periodicity}
+\begin{equation}
+  m(U) := \min\bigl\{t \in \Z_{\ge 0} : U^{2^t} \in \cP_n\bigr\}
+  \label{eq:periodicity}
+\end{equation}
+(with $m(U) := \infty$ if no such $t$ exists) and established a complete characterization for Clifford targets: every $U \in \cC_2(n) \setminus \{\pm I\}$ with $m(U) < \infty$ satisfies the sharp controlled-jump rule $\ell_{n+1}(CU) = m(U) + 2$. Moreover, by analyzing unipotent elements in $\mathrm{Sp}(2n,\F_2)$, they proved that phase-normalized $n$-qubit Cliffords obey the tight bound $m(U) \le \lceil \log_2(2n)\rceil$. Consequently, reaching a high hierarchy level $\ell$ (or catalyzing a fine logical phase gate $Z^{1/2^{\ell-1}}$ via phase kickback) from Clifford targets requires exponentially many target qubits, $n \ge 2^{\ell-4} + 1$.
+
+In Section~5 of~\cite{XW26}, Xu and Wang posed two fundamental open problems for non-Clifford targets ($k \ge 3$):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Open Problem~1} (QIQCOP \texttt{op\_e432fc5ff73e63be}): For $k \ge 3$ and $m \ge 0$, determine
+  \begin{equation}
+    L(n,k,m) := \max\bigl\{\ell_{n+1}(CU) : U \in \cC_k(n),\, m(U) = m,\, CU \in \cC_\infty(n+1)\bigr\},
+    \label{eq:Ldef}
+  \end{equation}
+  and in particular determine whether $L(n,k,m)$ is bounded by a function of $k$ and $m$ alone, independently of~$n$. Note that the requirement $CU \in \cC_\infty(n+1)$ is essential because de Silva and Lautsch~\cite{dSL26} gave an explicit $U \in \cC_5(5)$ with $m(U)=3$ and $U^\dagger \notin \cC_\infty(5)$, whence $CU \notin \cC_\infty(6)$.
+  \item \textbf{Open Problem~2}: Determine the maximum Pauli periodicity $m_{\max}(n,k)$ achievable by $U \in \cC_k(n)$, and in particular whether a fixed level $k$ can reach $m_{\max}(n,k) \sim \mathrm{poly}(n)$ instead of $\Theta(\log n)$, thereby bypassing the exponential qubit overhead of controlled jumps and catalyzed logical phase gates.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../figures/fig1_phase_diagram.pdf}
+  \caption{\textbf{Complete boundedness phase diagram of $L(n,k,m)$.} Across the entire $(k,m)$ plane, $L(n,k,m)$ is bounded independently of $n$ if and only if $k \le 2$ or $m \le 1$, with exact values $L(n,k,0)=2$, $L(n,2,m)=m+2$~\cite{XW26}, and $L(n,k,1)=k+1$ (Theorem~\ref{thm:collapse-m1}). For every $k \ge 3$ and $m \ge 2$, $L(n,k,m)$ diverges to $+\infty$ as $n \to \infty$ (Theorem~\ref{thm:unbounded}).}
+  \label{fig:phase-diagram}
+\end{figure}
+
+In this paper we completely settle the boundedness question of Open Problem~1 across all $(k,m)$ (Figure~\ref{fig:phase-diagram}), resolve the auxiliary He--Robitaille--Tan $C(U_k)$ dichotomy noted in QIQCOP problem~\texttt{op\_e432fc5ff73e63be}, and resolve Open Problem~2 affirmatively with linear scaling $m_{\max}(n,3) = \Omega(n)$ already at level~$k=3$.
+
+\begin{theorem}[Exact collapse at $m=1$]
+\label{thm:collapse-m1}
+For every integer $k \ge 2$, every $n \ge 1$, and every unitary $U \in \cC_k(n)$ satisfying $U^2 \in \cP_n$ (strictly, with phase in $\{\pm 1, \pm i\}$), we have $CU \in \cC_{k+1}(n+1)$. Moreover, this upper bound is attained for every $k \ge 2$ and $n \ge 1$ by $U_k^{(1)} \otimes I_{n-1}$ with $U_k^{(1)} := e^{-i\pi/2^k} X Z^{1/2^{k-1}} \in \cC_k(1)$, giving
+\begin{equation}
+  L(n, k, 1) = k + 1 \qquad \text{for all } k \ge 2,\; n \ge 1.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Sharp unboundedness for all $k \ge 3$ and $m \ge 2$]
+\label{thm:unbounded}
+For every $k \ge 3$ and every $m \ge 2$, $L(n,k,m)$ is unbounded as $n \to \infty$. Specifically:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item At $k=3, m=2$, for every $r \ge 3$ there is an explicit depth-$3$ permutation gate $V_r \in \cC_3(r+1) \setminus \cC_2(r+1)$ with $V_r^4 = I$, $V_r^2 \notin \cP_{r+1}$ (so $m(V_r)=2$ both strictly and modulo global phase), $C(V_r) \in \cC_\infty(r+2)$, and
+  \begin{equation}
+    \ell_{r+2}(C(V_r)) \ge \lceil \log_2 r \rceil + 3.
+  \end{equation}
+  \item For every $k \ge 3$ and $m \ge 3$, letting $W_m \in \cC_3(n_m)$ be a pure permutation with $m(W_m)=m$ (e.g., $n_m < 9m$ from Theorem~\ref{thm:linear-c3} or $n_m = 2^{m-1}$ from a CNOT Jordan block), the pure permutation $V_r \otimes W_m \in \cC_3(r+1+n_m) \subseteq \cC_k(r+1+n_m)$ satisfies $m(V_r \otimes W_m) = m$ (strictly and modulo global phase), $C(V_r \otimes W_m) \in \cC_\infty$, and
+  \begin{equation}
+    L(n, k, m) \ge \lceil \log_2(n - n_m - 1) \rceil + 3 \longrightarrow \infty \qquad (n \to \infty).
+  \end{equation}
+  \item Even on $n=2$ target qubits, for every $k \ge 3$ the unitary
+  \[
+    \widetilde{V}^{(k)} := e^{-i\pi/2^k}(X_0 \otimes Z^{1/2^{k-1}})\CNOT_{0 \to 1} \in \cC_k(2)
+  \]
+  satisfies $m(\widetilde{V}^{(k)}) = 2$ and $\ell_3(C(\widetilde{V}^{(k)})) = k + 2 > k + 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Nilpotency criterion for $\cC_\infty$ and HRT26 dichotomy]
+\label{thm:nilpotency}
+Let $\cT_n$ denote the group of strictly lower-unitriangular permutations of $\F_2^n$, i.e., maps $\pi(x)_i = x_i \oplus f_i(x_0,\dots,x_{i-1})$ for $0 \le i < n$. Then the signed group $\cG_n := \{\omega D_s U_\pi : \omega \in \{\pm 1, \pm i\},\, s : \F_2^n \to \F_2,\, \pi \in \cT_n\}$ contains $\cP_n$ and admits an explicit ascending central series of length~$2^{n+1}$. Consequently, $\cG_n \subseteq \cC_{2^{n+1}+1}(n) \subseteq \cC_\infty(n)$, and every $\pi \in \cT_n$ satisfies $U_\pi \in \cC_\infty(n)$ and $C(U_\pi) \in \cC_\infty(n+1)$. In particular, for every $k \ge 3$, the He--Robitaille--Tan staircase gate $U_k \in \cC_3(2^k-1)$~\cite{HRT26} lies in $\cT_{2^k-1}$, hence
+\begin{equation}
+  C(U_k) \in \cC_\infty(2^k) \qquad \text{and} \qquad \ell_{2^k}(C(U_k)) \ge k + 2 \qquad (\forall\, k \ge 3).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Linear Pauli periodicity at level~$3$ and linear controlled jump]
+\label{thm:linear-c3}
+For every integer $M \ge 4$, let $r(M) := \min\{r \ge 3 : 2^{r-2} \ge M - r + 1\}$. There exists an explicit closed-form bipartite circuit $U_M = \phi_M \circ \mu_M$ on $n_M \le 9M - 9r(M) + 7 < 9M$ qubits, composed of $K_M = 2^{r(M)-2} + 2(M - r(M)) < 4M$ pairwise commuting Toffoli gates $\mu_M$ followed by a depth-$2$ Clifford permutation $\phi_M$, such that:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item $U_M \in \cC_3(n_M) \cap \cT_{n_M}$, so $C(U_M) \in \cC_\infty(n_M + 1)$ and $C(U_M^{2^q}) \in \cC_\infty(n_M + 1)$ for all $q \ge 0$;
+  \item $U_M^{2^{M+1}} = I$ globally on all $2^{n_M}$ computational basis states while $U_M^{2^M} \notin \cP_{n_M}$ (even modulo global phase), so $m(U_M) = M + 1$ exactly;
+  \item $\ell_{n_M+1}(C(U_M)) \ge M + 3 > n_M/9 + 2$.
+\end{enumerate}
+In particular, $m_{\max}(n,3) = \Omega(n)$ (and $m_{\max}^{\mathrm{perm}}(n,3) = \Theta(n)$, asymptotically optimal up to a constant factor since every $2$-power permutation of $\{0,1\}^n$ has order $\le 2^n$). The family strictly outperforms the optimal Clifford bound $m_{\max}(n,2) = \lceil \log_2(2n)\rceil$ starting at $n = 16$ qubits ($M=5$: $m(U_5)=6 > 5$, $\ell_{17}(C(U_5)) \ge 8 > 7$).
+\end{theorem}
+
+% =============================================================================
+\section{Finite Nilpotency and Strictly Lower-Unitriangular Permutations in $\cC_\infty$}
+% =============================================================================
+
+We first establish a general group-theoretic sufficient condition for membership in $\cC_\infty(n)$ that bypasses recursive conjugation blowup. Recall that for any $r \ge 2$, the $r$-th level $\cC_r(n)$ is Clifford-invariant: if $C_1, C_2 \in \cC_2(n)$ and $U \in \cC_r(n)$, then $C_1 U C_2 \in \cC_r(n)$~\cite{XW26}.
+
+\begin{lemma}[Ascending central series implies $\cC_\infty$]
+\label{lem:acs}
+Let $H \le U(2^n)$ be a subgroup containing $\cP_n$. Suppose $H$ admits an ascending central series $\{I\} = Z_0 \le Z_1 \le \cdots \le Z_c = H$ satisfying $[Z_{j+1}, H] \subseteq Z_j$ for all $0 \le j < c$, where $[h,g] := h g h^{-1} g^{-1}$. Then $Z_j \subseteq \cC_{j+1}(n)$ for every $0 \le j \le c$; in particular $H \subseteq \cC_{c+1}(n) \subseteq \cC_\infty(n)$.
+\end{lemma}
+
+\begin{proof}
+We induct on $j$. For $j = 0$, $Z_0 = \{I\} \subseteq \cP_n = \cC_1(n)$. For $j = 1$, every $z \in Z_1$ commutes with all $P \in \cP_n \subseteq H$, so $z P z^\dagger = [z,P] P = P \in \cC_1(n)$, giving $Z_1 \subseteq \cC_2(n)$. For $j + 1 \ge 2$, suppose $Z_j \subseteq \cC_{j+1}(n)$ and let $u \in Z_{j+1}$. For any $P \in \cP_n \subseteq H$, we have $u P u^\dagger = [u, P] P$. By the central series property, $[u, P] \in Z_j \subseteq \cC_{j+1}(n)$. Since $j + 1 \ge 2$ and $P \in \cP_n \subset \cC_2(n)$, Clifford invariance of $\cC_{j+1}(n)$ yields $[u,P] P \in \cC_{j+1}(n)$. Thus $u \in \cC_{j+2}(n)$.
+\end{proof}
+
+\begin{remark}
+Every finite $2$-group $H \le U(2^n)$ containing $\cP_n$ is nilpotent, so Lemma~\ref{lem:acs} immediately implies $H \subseteq \cC_\infty(n)$. For the strictly lower-unitriangular permutation group $\cT_n$ (which has order $|\cT_n| = \prod_{i=0}^{n-1} 2^{2^i} = 2^{2^n - 1}$, a Sylow $2$-subgroup of $S_{2^n}$), we give an explicit constructive central series that requires no Sylow theory and formalizes directly in Lean~4.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nilpotency}]
+Represent elements of $\cT_n$ recursively as iterated wreath products: $\cT_0 = \{\mathrm{id}\}$, and every $h \in \cT_{n+1}$ is uniquely a triple $(b, h_0, h_1) \in \F_2 \times \cT_n \times \cT_n$ acting on $(x_0, x') \in \F_2 \times \F_2^n$ by
+\begin{equation}
+  h(x_0, x') = \bigl(x_0 \oplus b,\; h_{x_0}(x')\bigr).
+\end{equation}
+We construct by induction on $n$ a $2^n$-step filtration $0 = W_0^{(n)} \subset W_1^{(n)} \subset \cdots \subset W_{2^n}^{(n)} = \F_2^{\F_2^n}$ of $\cT_n$-invariant subspaces such that every $h \in \cT_n$ acts trivially on every quotient $W_{j+1}^{(n)} / W_j^{(n)}$ (i.e., $f \circ h \oplus f \in W_j^{(n)}$ for all $f \in W_{j+1}^{(n)}$). For $n=0$, take $W_0^{(0)} = \{0\}$ and $W_1^{(0)} = \F_2$. Given $\{W_j^{(n)}\}_{j=0}^{2^n}$, identify $f \in \F_2^{\F_2^{n+1}}$ with the pair $(f_0, f_1) \in (\F_2^{\F_2^n})^2$ via $f_b(x') = f(b,x')$, and set
+\begin{equation}
+  W_{2j}^{(n+1)} := W_j^{(n)} \oplus W_j^{(n)},
+  \qquad
+  W_{2j+1}^{(n+1)} := \bigl\{(u,v) \in W_{j+1}^{(n)} \oplus W_{j+1}^{(n)} : u \oplus v \in W_j^{(n)}\bigr\}.
+\end{equation}
+For $h = (b, h_0, h_1) \in \cT_{n+1}$, set $(g_0, g_1) := (f_b, f_{1 \oplus b})$, so $(f \circ h)(0,x') = (g_0 \circ h_0)(x')$ and $(f \circ h)(1,x') = (g_1 \circ h_1)(x')$.
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $(f_0, f_1) \in W_{2j+1}^{(n+1)}$, then $g_0 \circ h_0 \oplus f_0 = (g_0 \circ h_0 \oplus g_0) \oplus (g_0 \oplus f_0) \in W_j^{(n)}$ because $g_0 \in W_{j+1}^{(n)}$ (induction hypothesis) and $g_0 \oplus f_0 \in \{0, f_0 \oplus f_1\} \subseteq W_j^{(n)}$; identically $g_1 \circ h_1 \oplus f_1 \in W_j^{(n)}$, giving $f \circ h \oplus f \in W_{2j}^{(n+1)}$.
+  \item If $(f_0, f_1) \in W_{2j+2}^{(n+1)} = W_{j+1}^{(n)} \oplus W_{j+1}^{(n)}$, then both coordinates of $f \circ h \oplus f$ lie in $W_{j+1}^{(n)}$ by invariance, and their XOR is $(g_0 \circ h_0 \oplus g_0) \oplus (g_1 \circ h_1 \oplus g_1) \oplus (g_0 \oplus g_1 \oplus f_0 \oplus f_1) = (g_0 \circ h_0 \oplus g_0) \oplus (g_1 \circ h_1 \oplus g_1) \in W_j^{(n)}$, giving $f \circ h \oplus f \in W_{2j+1}^{(n+1)}$.
+\end{itemize}
+Peeling off the bottom bit of $\F_2^{n+1}$ gives a group isomorphism $\cT_{n+1} \cong \F_2^{\F_2^n} \rtimes \cT_n$. By induction on $n$, using the filtration $\{W_j^{(n)}\}$ on the normal subgroup $\F_2^{\F_2^n}$, $\cT_n$ admits an ascending central series of length $\sum_{i=0}^{n-1} 2^i = 2^n - 1$. Lifting once more to the signed group $\cG_n = C_4 \times (\F_2^{\F_2^n} \rtimes \cT_n)$ (where $C_4 = \{\pm 1, \pm i\}$ is central) adds $2^n + 1$ steps, giving an ascending central series of length $2^{n+1}$. Since every $X^a \in \cT_n$ (constant shifts) and every $Z^b = D_{x \mapsto \langle b, x \rangle} \in \cG_n$, we have $\cP_n \subseteq \cG_n$, so Lemma~\ref{lem:acs} yields $\cG_n \subseteq \cC_{2^{n+1}+1}(n) \subseteq \cC_\infty(n)$. Finally, placing the control qubit at index~$0$ realizes $C(U_\pi) = (0, \mathrm{id}, \pi) \in \cT_{n+1}$, hence $C(U_\pi) \in \cC_\infty(n+1)$.
+
+For the He--Robitaille--Tan family $U_k \in \cC_3(2^k - 1)$ ($k \ge 3$)~\cite{HRT26}, qubits are indexed by nonempty subsets $S \subseteq [k]$. Ordering subsets by nondecreasing cardinality $|S|$ makes the descending multiplication staircase strictly lower-unitriangular: every Toffoli targeting $S$ has controls $A, B$ with $A \sqcup B = S$ and $|A|, |B| < |S|$. Thus $U_k \in \cT_{2^k - 1}$, so $C(U_k) \in \cC_\infty(2^k)$. Because $C(U_k)(X_c \otimes I)C(U_k)^\dagger = (X_c \otimes I)\bigl(|0\rangle\langle 0| \otimes U_k + |1\rangle\langle 1| \otimes U_k^\dagger\bigr)$, Lemma~2 of~\cite{XW26} gives $\ell_{2^k}(C(U_k)) \ge \ell_{2^k-1}(U_k^\dagger) + 1 \ge k + 2$, since $U_k^\dagger \notin \cC_k(2^k-1)$~\cite[Theorem~5.4]{HRT26}.
+\end{proof}
+
+\begin{remark}[Exact Pauli periodicities of HRT26 $U_k$]
+In the divided-power exterior algebra $\F_2[e_1,\dots,e_k]/(e_i^2 = 0)$, the inverse map $U_k^{-1}$ acts universally as $y \mapsto y + y^{[2]}$, where $y^{[r]} := \sum_{|S|=r} y_S e_S$ and $y^{[r]} = 0$ for $r > k$. Iterating $z \mapsto z + z^{[2]}$ using $y^{[i]} y^{[j]} = \binom{i+j}{i} y^{[i+j]}$ and $(y^{[j]})^{[2]} = \binom{2j-1}{j-1} y^{[2j]} \pmod 2$ yields the exact periodicities (certified in Lean~4 for all $1 \le k \le 20$):
+\begin{align*}
+  m(U_1)&=0, & m(U_2)&=1, & m(U_k)&=2\;\;(3 \le k \le 5),\\
+  m(U_k)&=3\;\;(6 \le k \le 13), & m(U_k)&=4\;\;(14 \le k \le 20). &&
+\end{align*}
+In particular, $m(U_k)$ grows with~$k$ (matching the $k=3,4,6$ values reported in QIQCOP problem \texttt{op\_e432fc5ff73e63be}), so $\{U_k\}$ alone does not hold~$m$ constant as $n \to \infty$. Establishing unboundedness of $L(n,3,2)$ therefore requires a genuinely constant-periodicity construction, which we provide in Section~\ref{sec:unbounded}.
+\end{remark}
+
+% =============================================================================
+\section{Complete Boundedness Phase Diagram of $L(n,k,m)$}
+% =============================================================================
+
+\subsection{Exact Collapse at $m = 1$: Proof of Theorem~\ref{thm:collapse-m1}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:collapse-m1}]
+We prove by induction on $k \ge 2$ that for every $n \ge 1$ and every $U \in \cC_k(n)$ with $U^2 = Q \in \cP_n$, we have $CU \in \cC_{k+1}(n+1)$.
+
+\emph{Base case ($k=2$).} If $U \in \cC_2(n)$ and $U^2 \in \cP_n$, then $CU \in \cC_3(n+1)$ by Lemma~1 of Surti, Daguerre, and Kim~\cite{SDK26} (reproduced as Theorem~2 of~\cite{XW26}).
+
+\emph{Inductive step ($k-1 \implies k$ for $k \ge 3$).} Assume the claim holds at level $k-1 \ge 2$, and let $U \in \cC_k(n)$ satisfy $U^2 = Q \in \cP_n$. Note that $U$ commutes with $Q$, so $U^\dagger = Q^\dagger U = U Q^\dagger$ with $Q^\dagger \in \cP_n$. To show $CU \in \cC_{k+1}(n+1)$, we verify $(CU) R (CU)^\dagger \in \cC_k(n+1)$ for every $R \in \cP_{n+1}$. Up to a scalar Pauli phase $\omega \in \{\pm 1, \pm i\}$ (which preserves $\cC_k(n+1)$), every $R \in \cP_{n+1}$ takes the form $P_c \otimes P$ with $P_c \in \{I, Z, X, XZ\}$ and $P \in \cP_n$ Hermitian ($P^2 = I$).
+
+\emph{Case 1: $R = I_c \otimes P$ or $Z_c \otimes P$.} Direct block multiplication gives
+\begin{equation}
+  (CU)(I_c \otimes P)(CU)^\dagger
+  = |0\rangle\langle 0| \otimes P + |1\rangle\langle 1| \otimes (U P U^\dagger)
+  = C_0(P)\, C(W),
+\end{equation}
+where $C_0(P) := |0\rangle\langle 0| \otimes P + |1\rangle\langle 1| \otimes I \in \cC_2(n+1)$ is a controlled Pauli (hence Clifford) and $W := U P U^\dagger \in \cC_{k-1}(n)$ satisfies $W^2 = U P^2 U^\dagger = I \in \cP_n$. By the induction hypothesis applied to $W$, we have $C(W) \in \cC_k(n+1)$. Clifford invariance of $\cC_k(n+1)$ ($k \ge 3$) yields $C_0(P) C(W) \in \cC_k(n+1)$. Since $CU$ commutes with $Z_c \otimes I \in \cC_2(n+1)$, $(CU)(Z_c \otimes P)(CU)^\dagger = (Z_c \otimes I) C_0(P) C(W) \in \cC_k(n+1)$ as well.
+
+\emph{Case 2: $R = X_c \otimes P$ or $(X_c Z_c) \otimes P$.} Define $G := (CU)(X_c \otimes P)(CU)^\dagger = (X_c \otimes I)\bigl(|0\rangle\langle 0| \otimes (UP) + |1\rangle\langle 1| \otimes (P U^\dagger)\bigr)$. We show $G \in \cC_k(n+1)$ by verifying $G R' G^\dagger \in \cC_{k-1}(n+1)$ for every $R' = P_c' \otimes T \in \cP_{n+1}$ ($T \in \cP_n$, $T^2 = I$). First, $G(Z_c \otimes I)G^\dagger = -Z_c \otimes I \in \cP_{n+1} \subset \cC_{k-1}(n+1)$. Next, let $K := U T U^\dagger \in \cC_{k-1}(n)$ and write $P T P = \varepsilon T$ with $\varepsilon \in \{\pm 1\}$. Using $U^\dagger = Q^\dagger U$, we obtain the exact factorization
+\begin{equation}
+  G(I_c \otimes T)G^\dagger
+  = \Bigl(|0\rangle\langle 0| \otimes (P Q^\dagger) + |1\rangle\langle 1| \otimes (\varepsilon I)\Bigr)
+    (I_c \otimes K)
+    \Bigl(|0\rangle\langle 0| \otimes (Q P) + |1\rangle\langle 1| \otimes I\Bigr).
+\end{equation}
+Because $P Q^\dagger, Q P \in \cP_n$ strictly (phases in $\{\pm 1, \pm i\}$), both outer block-diagonal matrices belong to $\cC_2(n+1)$ (up to $S_c^a \otimes I \in \cC_2(n+1)$). Since $I_c \otimes K \in \cC_{k-1}(n+1)$ and $k - 1 \ge 2$, Clifford invariance places $G(I_c \otimes T)G^\dagger \in \cC_{k-1}(n+1)$.
+
+Similarly, set $L := U(PT)U^\dagger \in \cC_{k-1}(n)$ and note $T P = \varepsilon P T$. Direct block evaluation gives $(UP) T (P U^\dagger)^{-1} = U P T U P = L Q P$ and $(P U^\dagger) T (UP)^{-1} = P Q^\dagger U T P U^\dagger = \varepsilon P Q^\dagger L$, yielding the exact factorization
+\begin{equation}
+  G(X_c \otimes T)G^\dagger
+  = (X_c \otimes I)
+    \Bigl(|0\rangle\langle 0| \otimes I + |1\rangle\langle 1| \otimes (\varepsilon P Q^\dagger)\Bigr)
+    (I_c \otimes L)
+    \Bigl(|0\rangle\langle 0| \otimes (Q P) + |1\rangle\langle 1| \otimes I\Bigr).
+\end{equation}
+Again both outer factors lie in $\cC_2(n+1)$ and $I_c \otimes L \in \cC_{k-1}(n+1)$ with $k - 1 \ge 2$, so Clifford invariance gives $G(X_c \otimes T)G^\dagger \in \cC_{k-1}(n+1)$. Multiplying by $G(Z_c \otimes I)G^\dagger = -Z_c \otimes I \in \cC_2(n+1)$ covers $Z_c \otimes T$ and $(X_c Z_c) \otimes T$. Hence $G \in \cC_k(n+1)$, and multiplying on the right by $Z_c \otimes I$ covers $(X_c Z_c) \otimes P$. Therefore $CU \in \cC_{k+1}(n+1)$.
+
+\emph{Matching lower bound for all $k \ge 2$, $n \ge 1$.} Let $U_k^{(1)} := e^{-i\pi/2^k} X Z^{1/2^{k-1}} \in U(2)$. Since $Z^{1/2^{k-1}} = \diag(1, e^{i\pi/2^{k-1}}) \in \cC_k(1) \setminus \cC_{k-1}(1)$~\cite{CGK17,XW26} and $e^{-i\pi/2^k} X \in \cC_2(1)$, Clifford invariance gives $\ell_1(U_k^{(1)}) = k$. Direct multiplication yields $(U_k^{(1)})^2 = e^{-i\pi/2^{k-1}} \diag(e^{i\pi/2^{k-1}}, e^{i\pi/2^{k-1}}) = I \in \cP_1$, so $m(U_k^{(1)}) = 1$ (since $k \ge 2$ implies $U_k^{(1)} \notin \cP_1$). Because $C(U_k^{(1)})(X_c \otimes I)C(U_k^{(1)})^\dagger = X_c \otimes U_k^{(1)}$, Lemma~2 of~\cite{XW26} gives $\ell_2(C(U_k^{(1)})) \ge \ell_1(U_k^{(1)}) + 1 = k + 1$. Tensoring with $I_{n-1}$ gives $L(n,k,1) = k + 1$ for every $k \ge 2$ and $n \ge 1$.
+\end{proof}
+
+\subsection{Sharp Unboundedness for $k \ge 3, m \ge 2$: Proof of Theorem~\ref{thm:unbounded}}
+\label{sec:unbounded}
+
+\begin{lemma}[Tensor-factor descent]
+\label{lem:tensor-descent}
+For any $r \ge 2$, if $A \otimes B \in \cC_r(n_1 + n_2)$, then $A \in \cC_r(n_1)$.
+\end{lemma}
+
+\begin{proof}
+First, observe by induction on $j \ge 1$ that $M \otimes I_{n_2} \in \cC_j(n_1 + n_2)$ implies $M \in \cC_j(n_1)$: for $j=1$, $M \otimes I_{n_2} \in \cP_{n_1+n_2}$ forces $M \in \cP_{n_1}$ strictly (same phase in $\{\pm 1, \pm i\}$); for $j+1$, conjugating $M \otimes I_{n_2}$ by $P_1 \otimes I_{n_2}$ gives $(M P_1 M^\dagger) \otimes I_{n_2} \in \cC_j(n_1 + n_2)$ for all $P_1 \in \cP_{n_1}$. Now if $A \otimes B \in \cC_r(n_1 + n_2)$ with $r \ge 2$, then for every $P_1 \in \cP_{n_1}$, $(A \otimes B)(P_1 \otimes I_{n_2})(A \otimes B)^\dagger = (A P_1 A^\dagger) \otimes I_{n_2} \in \cC_{r-1}(n_1 + n_2)$, whence $A P_1 A^\dagger \in \cC_{r-1}(n_1)$ and thus $A \in \cC_r(n_1)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unbounded}]
+\textbf{Part 1 ($k=3, m=2$).} For $r \ge 2$, consider $n = r + 1$ qubits consisting of a swap qubit $q_0$ and an $r$-qubit register $(x_0,\dots,x_{r-1})$. Define two depth-$1$ brickwork CNOT layers on $\F_2^r$:
+\begin{equation}
+  J_1 := \prod_{\substack{0 \le i \le r-2 \\ i\text{ even}}} \CNOT_{i \to i+1},
+  \qquad
+  J_2 := \prod_{\substack{0 \le i \le r-2 \\ i\text{ odd}}} \CNOT_{i \to i+1},
+\end{equation}
+and set $B := J_1 J_2 \in \mathrm{GL}(r, \F_2)$ and $A := B J_1 = J_1 J_2 J_1$. Define the depth-$3$ permutation gate (Figure~\ref{fig:constructions}a):
+\begin{equation}
+  V_r := (X_0 \otimes B)\,\ctrl_0(J_1) = |1\rangle\langle 0| \otimes B + |0\rangle\langle 1| \otimes (B J_1).
+\end{equation}
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Level $3$:} Because $J_1 \in \cC_2(r)$ satisfies $J_1^2 = I \in \cP_r$, Theorem~2 of~\cite{XW26} gives $\ctrl_0(J_1) \in \cC_3(r+1)$. Multiplying on the left by the Clifford $X_0 \otimes B \in \cC_2(r+1)$ preserves $\cC_3(r+1)$, so $V_r \in \cC_3(r+1)$. Since $J_1 \neq I$ for $r \ge 2$, $\ctrl_0(J_1)$ contains at least one Toffoli gate, so $V_r \notin \cC_2(r+1)$.
+  \item \emph{Membership in $\cC_\infty$:} Both $J_1$ and $J_2$ are lower-unitriangular matrices over $\F_2$, so $B$ and $B J_1$ are lower-unitriangular. Ordering qubits as $(q_0, x_0, \dots, x_{r-1})$ places $V_r \in \cT_{r+1}$, whence $C(V_r) \in \cC_\infty(r+2)$ by Theorem~\ref{thm:nilpotency}.
+  \item \emph{Constant periodicity $m(V_r) = 2$:} Since $J_1^2 = J_2^2 = I$, we have $A B = J_1 J_2 J_1^2 J_2 = J_1$, $B A = B^2 J_1$, and $(BA)^2 = (J_1 J_2 J_1 J_2 J_1)^2 = I$. Therefore
+  \begin{equation}
+    V_r^2 = |0\rangle\langle 0| \otimes J_1 + |1\rangle\langle 1| \otimes (B^2 J_1)
+          = (I_0 \otimes J_1)\,\ctrl_0(B^{-2}),
+    \qquad V_r^4 = I,
+  \end{equation}
+  where $B^{-2} = J_1 B^2 J_1$ by the dihedral relation $J_1 B J_1 = B^{-1}$. Since $V_r^2$ fixes $|0^{r+1}\rangle$ and is non-identity (as $J_1 \neq I$), $V_r^2$ is not a Pauli even modulo global phase, so $m(V_r) = 2$ for every $r \ge 2$.
+  \item \emph{Unbounded controlled-jump level:} Write $B = I + N$ over $\F_2$. Direct multiplication of $J_1$ and $J_2$ shows that $N$ is strictly lower-triangular ($N_{i,j} = 0$ for $i \le j$) with an all-ones first subdiagonal ($N_{j+1, j} = 1$ for all $0 \le j \le r-2$). By induction on $s \ge 0$, $(N^s)_{i,j} = 0$ for all $i < j + s$, while $(N^s)_{j+s, j} = 1$ for all $j + s < r$. By the Frobenius identity over $\F_2$, $B^{2^t} = (I+N)^{2^t} = I + N^{2^t}$, so $B^{2^t} = I \iff 2^t \ge r$. Hence $\ord(B) = 2^{\lceil \log_2 r \rceil}$ and $\ord(B^{-2}) = 2^{\lceil \log_2 r \rceil - 1}$. Because every non-identity linear permutation fixes $|0^r\rangle$ and is not Pauli, $m(B^{-2}) = \lceil \log_2 r \rceil - 1$. For $r \ge 3$, $m(B^{-2}) \ge 1$, so Clifford invariance and Theorem~3 of~\cite{XW26} give $\ell_{r+1}(V_r^2) = \ell_{r+1}(\ctrl_0(B^{-2})) = m(B^{-2}) + 2 = \lceil \log_2 r \rceil + 1$. Finally, the iterated commutator identity of~\cite[Eq.~(22)]{XW26} states that $C(V_r) \in \cC_L(r+2)$ implies $\diag(V_r^{-2}, V_r^2) \in \cC_{L-2}(r+2)$, hence $V_r^2 \in \cC_{L-2}(r+1)$ by Lemma~2 of~\cite{XW26}. Thus $L - 2 \ge \lceil \log_2 r \rceil + 1$, i.e., $\ell_{r+2}(C(V_r)) \ge \lceil \log_2 r \rceil + 3$.
+\end{itemize}
+
+\textbf{Part 2 ($k \ge 3, m \ge 3$).} Let $W_m \in \cC_3(n_m) \cap \cT_{n_m}$ be any pure permutation gate with exact Pauli periodicity $m(W_m) = m$ and $W_m^{2^m} = I$ (for instance, Theorem~\ref{thm:linear-c3} provides $n_m < 9m$ for $m \ge 5$, and a CNOT Jordan block on $2^{m-1}$ qubits provides $W_m \in \cC_2(2^{m-1}) \cap \cT_{2^{m-1}}$ for all $m \ge 2$). Set $U := V_r \otimes W_m \in \cC_3(r + 1 + n_m) \subseteq \cC_k(r + 1 + n_m)$. Because both factors lie in $\cT$, we have $U \in \cT_{r+1+n_m}$, hence $CU \in \cC_\infty$. Clearly $U^{2^m} = V_r^{2^m} \otimes W_m^{2^m} = I$, while $U^{2^{m-1}} = V_r^{2^{m-1}} \otimes W_m^{2^{m-1}} \notin \cP$ (even modulo global phase) since $W_m^{2^{m-1}}$ is not a constant bit-flip translation; thus $m(U) = m$. If $CU \in \cC_L$, then~\cite[Eq.~(22)]{XW26} and Lemma~2 give $U^2 = V_r^2 \otimes W_m^2 \in \cC_{L-2}$, and Lemma~\ref{lem:tensor-descent} yields $V_r^2 \in \cC_{L-2}(r+1)$, so $L \ge \ell_{r+1}(V_r^2) + 2 = \lceil \log_2 r \rceil + 3 \to \infty$.
+
+\textbf{Part 3 (2-qubit minimal witnesses).} For $k \ge 3$, $\widetilde{V}^{(k)} = e^{-i\pi/2^k}(X_0 \otimes Z^{1/2^{k-1}})\CNOT_{0 \to 1}$ lies in $\cC_k(2) \setminus \cC_{k-1}(2)$ by Clifford invariance. Direct evaluation on computational basis states gives $(\widetilde{V}^{(k)})^2 |0, b\rangle = |0, b \oplus 1\rangle$ and $(\widetilde{V}^{(k)})^2 |1, b\rangle = e^{i\pi(-1)^b / 2^{k-1}} |1, b \oplus 1\rangle$, so $(\widetilde{V}^{(k)})^4 = I$ and $(\widetilde{V}^{(k)})^2 = (I_0 \otimes X_1)\,\ctrl_0(e^{i\pi Z_1 / 2^{k-1}}) \in \cC_k(2) \setminus \cC_{k-1}(2)$~\cite{CGK17}. Hence $m(\widetilde{V}^{(k)}) = 2$ and $\ell_3(C(\widetilde{V}^{(k)})) \ge \ell_2((\widetilde{V}^{(k)})^2) + 2 = k + 2$; conversely, since $(\widetilde{V}^{(k)})^2$ is diagonal up to $X_1$, $C(\widetilde{V}^{(k)}) \in \cC_{k+2}(3)$, giving exact level $k + 2$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$r$ & Target $n=r+1$ & Controlled $N=r+2$ & $m(V_r)$ & Exact $\ell_n(V_r^2)$ & $\ell_N(C(V_r))$ (verified) \\
+\midrule
+$2$ & $3$ & $4$ & $2$ & $2$ & $= 4$ (exact all-Pauli) \\
+$3$ & $4$ & $5$ & $2$ & $3$ & $= 5$ (exact all-Pauli) \\
+$4$ & $5$ & $6$ & $2$ & $3$ & $\ge 5$ (verified $\notin \cC_4(6)$) \\
+$5$ & $6$ & $7$ & $2$ & $4$ & $\ge 6$ (Theorem~\ref{thm:unbounded}) \\
+$r \ge 3$ & $r+1$ & $r+2$ & $2$ & $\lceil \log_2 r \rceil + 1$ & $\ge \lceil \log_2 r \rceil + 3$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Exact levels of the depth-$3$ dihedral family $V_r \in \cC_3(r+1)$ at fixed $m(V_r)=2$.} Already between $n=3$ and $n=6$, $\ell_{n+1}(C(V_r))$ climbs strictly from $4$ to $5$ to $\ge 6$ while holding $(k,m)=(3,2)$ fixed.}
+\label{tab:dihedral}
+\end{table}
+
+% =============================================================================
+\section{Linear Pauli Periodicity at Level~$3$ (Open Problem~2)}
+% =============================================================================
+
+\subsection{Bipartite Commuting-Toffoli Architecture and Mahler--Lucas Dynamics}
+
+Every Boolean sequence $f : \N \to \F_2$ admits a unique \emph{Mahler expansion} in the binomial basis over $\F_2$:
+\begin{equation}
+  f(t) = \bigoplus_{j \ge 0} c_j \binom{t}{j} \pmod 2,
+  \qquad c_j = \bigoplus_{s=0}^{j} \binom{j}{s} f(s) \pmod 2.
+\end{equation}
+We say $f$ has \emph{exact Mahler degree} $d$ if $c_d = 1$ and $c_j = 0$ for all $j > d$. By Lucas's theorem modulo~$2$, $\binom{t}{j} \equiv 1 \pmod 2 \iff (j \band t) = j$, where $\band$ and $\bor$ denote bitwise AND and OR. Four elementary consequences govern the orbit dynamics of our circuits:
+
+\begin{lemma}[Mahler--Lucas toolbox]
+\label{lem:mahler}
+Let $f, g : \N \to \F_2$ have exact Mahler degrees $a, b \in \N$.
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt]
+  \item \emph{Bitwise-disjoint product:} If $(a \band b) = 0$, then $t \mapsto f(t) \cdot g(t)$ has exact Mahler degree $a + b$.
+  \item \emph{Discrete integration (lagged and shifted):} For any initial bit $y_0 \in \F_2$, both $y(t) := y_0 \oplus \bigoplus_{s=0}^{t-1} f(s)$ and $\tilde{y}(t) := y_0 \oplus \bigoplus_{s=0}^{t-1} f(s+1)$ have exact Mahler degree $a + 1$.
+  \item \emph{Global $2^P$-periodicity:} If $a < 2^P$, then $f(t + 2^P) = f(t)$ for every $t \in \N$.
+  \item \emph{Strict non-Pauli shift:} If $M \ge 1$ and $a = 2^M + 1$, then $f(2^M + 1) \oplus f(1) \neq f(2^M) \oplus f(0)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By Lucas's theorem, $\binom{t}{i}\binom{t}{j} \equiv \binom{t}{i \bor j} \pmod 2$. Since $i \bor j \le i + j \le a + b$ for all $i \le a, j \le b$, with equality $i \bor j = a + b$ if and only if $(i,j) = (a,b)$ and $(a \band b) = 0$, the product $f(t)g(t)$ has Mahler degree at most $a+b$ with leading coefficient $c_a(f) c_b(g) = 1$.
+(2) The lagged case follows from the hockey-stick identity $\bigoplus_{s=0}^{t-1} \binom{s}{j} \equiv \binom{t}{j+1} \pmod 2$; the shifted case follows because $\tilde{y}(t) = y(t) \oplus f(t) \oplus f(0)$, adding a lower-degree term of degree $a < a + 1$.
+(3) For $j < 2^P$, adding $2^P$ does not alter the bottom $P$ bits of $t$, so $(j \band (t + 2^P)) = (j \band t)$, hence $\binom{t + 2^P}{j} \equiv \binom{t}{j} \pmod 2$.
+(4) Write $f(t) = L(t) \oplus c_{2^M}\binom{t}{2^M} \oplus \binom{t}{2^M + 1}$ where $L$ has degree $\le 2^M - 1$. By~(3), $L(2^M) = L(0)$ and $L(2^M + 1) = L(1)$. Evaluating the remaining two terms at $t \in \{0, 1, 2^M, 2^M+1\}$ gives $\binom{2^M}{2^M} = \binom{2^M+1}{2^M} = \binom{2^M+1}{2^M+1} = 1$ and all other values~$0$, so $(f(2^M+1) \oplus f(1)) \oplus (f(2^M) \oplus f(0)) = 1$.
+\end{proof}
+
+Now consider a \emph{bipartite strictly lower-unitriangular circuit} $U = \phi \circ \mu$ partitioned into a disjoint \emph{Read register} $R$ and \emph{Write register} $W$ (Figure~\ref{fig:constructions}b):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Stage $0$ (2 qubits in $R$):} Qubits $r_0, d_0 \in R$ updated in $\phi$ by $d_0 \leftarrow d_0 \oplus r_0$, then $r_0 \leftarrow r_0 \oplus 1$. For \emph{every} initial state $x$, $r_0(t) = x_{r_0} \oplus \binom{t}{1}$ (exact Mahler degree $1$) and $d_0(t) = x_{d_0} \oplus x_{r_0}\binom{t}{1} \oplus \binom{t}{2}$ (exact Mahler degree $2$).
+  \item \textbf{Stage $k \ge 1$ (2 or 3 qubits: $w_k \in W$, $r_k \in R$, and optionally $d_k \in R$):} Choose two strictly earlier Read qubits $a_k, b_k \in R_{<k}$ whose exact Mahler degrees $D(a_k), D(b_k)$ satisfy $D(a_k) \band D(b_k) = 0$.
+  \begin{enumerate}[label=(\alph*),leftmargin=1.5em,itemsep=1pt]
+    \item In $\mu$: apply the Toffoli gate $w_k \leftarrow w_k \oplus (a_k \land b_k)$. Because all controls lie in $R$ and all targets lie in the disjoint register $W$, all Toffoli gates in $\mu$ pairwise commute, hence $\mu \in \cC_3$.
+    \item In $\phi$: apply $d_k \leftarrow d_k \oplus r_k$ (if $d_k$ is included) followed by $r_k \leftarrow r_k \oplus w_k$. These CNOT blocks act on disjoint stages in parallel (total depth~$2$), so $\phi \in \cC_2$ and hence $U = \phi \circ \mu \in \cC_3$ by Clifford invariance.
+  \end{enumerate}
+\end{itemize}
+Crucially, in the qubit ordering $(r_0, d_0, w_1, r_1, [d_1], \dots, w_K, r_K, [d_K])$, every qubit's updated value depends only on strictly earlier qubits, so $U \in \cT_n$ unconditionally! Moreover, along the orbit $t \mapsto U^t(x)$ of \emph{every} initial state $x \in \F_2^n$, Lemma~\ref{lem:mahler}(1)--(2) guarantees inductively:
+\begin{equation}
+  D(w_k) = D(a_k) + D(b_k) + 1,
+  \qquad
+  D(r_k) = D(a_k) + D(b_k) + 2,
+  \qquad
+  D(d_k) = D(a_k) + D(b_k) + 3.
+  \label{eq:stage-rule}
+\end{equation}
+Thus each stage implements a \emph{bitwise-disjoint $(+2/+3)$ addition step} on Mahler degrees: from any earlier disjoint pair $(a, b)$ in $R$, it produces $a + b + 2$ using $2$~qubits (or both $a + b + 2$ and $a + b + 3$ using $3$~qubits).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig3_constructions.pdf}
+  \caption{\textbf{Explicit $\cC_3$ circuit architectures.} \textbf{(a)} Depth-$3$ dihedral permutation gate $V_r = (X_0 \otimes J_1 J_2)\ctrl_0(J_1) \in \cC_3(r+1) \cap \cT_{r+1}$ (shown for $r=5$) with constant periodicity $m(V_r)=2$ and unbounded controlled-jump level $\ell_{r+2}(C(V_r)) \ge \lceil \log_2 r \rceil + 3$. \textbf{(b)} Bipartite strictly lower-unitriangular Mahler counter $U_M = \phi_M \circ \mu_M \in \cC_3(n_M) \cap \cT_{n_M}$ achieving exact Pauli periodicity $m(U_M) = M + 1$ with $n_M < 9M$ qubits.}
+  \label{fig:constructions}
+\end{figure}
+
+\subsection{Closed-Form Linear Construction: Proof of Theorem~\ref{thm:linear-c3}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:linear-c3}]
+Fix any integer $M \ge 4$, and let $r := r(M) = \min\{r \ge 3 : 2^{r-2} \ge M - r + 1\}$. Set $Q := 2^{r-2}$, so $4Q = 2^r \ge 4(M - r) + 4$. Note that $r \le M$ (if $r > M$, then $r \ge 4$ and minimality would force $r - 1 + 2^{r-3} < M + 1 \le r$, impossible). Define $t_Y := Q - (M - r) - 1 \in \{0, 1, \dots, Q - 1\}$, and construct the bipartite circuit $U_M = \phi_M \circ \mu_M$ in two explicit phases:
+
+\begin{itemize}[leftmargin=1.6em,itemsep=3pt]
+  \item \textbf{Phase 1 ($Q$ stages, $t = 1, \dots, Q$):} Starting from Stage~$0$ degrees $\{1, 2\}$, Stage~$t$ pairs $(a, b) = (4(t-1) + 1,\, 2)$. Since $4(t-1) + 1 \equiv 1 \pmod 4$, its bit-$1$ position is~$0$, so $(4(t-1)+1) \band 2 = 0$ for all $t \ge 1$. By~\eqref{eq:stage-rule}, Stage~$t$ produces Read degree $4t + 1$ (using $2$ qubits), and at the single index $t = t_Y$ (if $t_Y \ge 1$) we include $d_{t_Y}$ ($+1$ qubit) to also record $4t_Y + 2$. At the end of Phase~1, the Read register $R$ contains:
+  \begin{enumerate}[label=(\roman*),leftmargin=1.5em,itemsep=1pt]
+    \item $P_r := 4Q + 1 = 2^r + 1$ (at $t = Q$);
+    \item $Y_r := 4t_Y + 2 = 2^r - (4(M-r) + 2)$ (at $t = t_Y$, or already in Stage~$0$ if $t_Y = 0$);
+    \item every partner $c_m - 1 = 4(M - m) + 1$ for $m \in \{r+1, \dots, M\}$, where $c_m := 4(M - m) + 2$ (since $0 \le M - m < Q$).
+  \end{enumerate}
+
+  \item \textbf{Phase 2 ($2(M - r)$ stages, $m = r, r+1, \dots, M-1$):} Inductively assume $R$ contains $P_m = 2^m + 1$ and $Y_m = 2^m - c_m$ with $c_m = 4(M - m) + 2 \le 2^m$ (note $c_m$ is even and $c_m \ge 6$).
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item \emph{Stage 2a ($3$ qubits):} Pair $(P_m, Y_m) = (2^m + 1,\, 2^m - c_m)$. Because $P_m$ has nonzero bits only at positions $\{0, m\}$, while $Y_m < 2^m$ (bit $m$ is~$0$) and $Y_m$ is even (bit $0$ is~$0$), we have $P_m \band Y_m = 0$. Including $d_k$ yields Read degree
+    \[
+      Y_{m+1} := P_m + Y_m + 3 = 2^{m+1} - (c_m - 4) = 2^{m+1} - c_{m+1}.
+    \]
+    \item \emph{Stage 2b ($2$ qubits):} Pair $(Y_{m+1},\, c_{m+1} - 1) = (2^{m+1} - c_{m+1},\, c_{m+1} - 1)$ (already produced in Phase~1). Because $(2^{m+1} - c_{m+1}) + (c_{m+1} - 1) = 2^{m+1} - 1$ has no binary carries, $Y_{m+1} \band (c_{m+1} - 1) = 0$. Stage~2b produces Read degree
+    \[
+      P_{m+1} := Y_{m+1} + (c_{m+1} - 1) + 2 = 2^{m+1} + 1.
+    \]
+  \end{itemize}
+\end{itemize}
+
+At the end of Phase~2 ($m = M - 1$), the final Read qubit has exact Mahler degree $P_M = 2^M + 1$, and every qubit in $U_M$ has Mahler degree at most $2^M + 1 < 2^{M+1}$. By Lemma~\ref{lem:mahler}(3), every coordinate of $U_M^t(x)$ is $2^{M+1}$-periodic for every initial state $x \in \F_2^{n_M}$, so $U_M^{2^{M+1}} = I \in \cP_{n_M}$. Conversely, if $U_M^{2^M}$ were a Pauli operator (even up to an arbitrary global phase), then as a pure permutation gate it would act as a constant XOR translation $x \mapsto x \oplus v$, forcing $f(t + 2^M) \oplus f(t)$ to be constant in $t$ along the orbit of $|0^{n_M}\rangle$; Lemma~\ref{lem:mahler}(4) rules this out on the final Read coordinate. Thus $m(U_M) = M + 1$ exactly, and since $U_M \in \cC_3(n_M) \cap \cT_{n_M}$, Theorem~\ref{thm:nilpotency} gives $C(U_M) \in \cC_\infty(n_M + 1)$ and~\cite[Theorem~1]{XW26} gives $\ell_{n_M+1}(C(U_M)) \ge m(U_M) + 2 = M + 3$.
+
+Finally, count the exact resources. The total number of Toffoli stages is $K_M = Q + 2(M - r)$ and the total qubit count is $n_M = 2 + (2Q + \mathbf{1}_{t_Y \ge 1}) + 5(M - r) \le 2Q + 5(M - r) + 3$. For $r = 3$, $M = 4$, giving $Q = 2$, $t_Y = 0$, $K_4 = 4 < 16$, and $n_4 = 11 \le 9(4) - 9(3) + 7 = 16$. For $r \ge 4$, minimality of $r$ gives $2^{r-3} < M - (r-1) + 1 = M - r + 2$, so $2^{r-3} \le M - r + 1$, whence $Q = 2^{r-2} \le 2(M - r + 1)$ and
+\begin{equation}
+  n_M \le 4(M - r + 1) + 5(M - r) + 3 = 9M - 9r + 7 < 9M,
+  \qquad
+  K_M \le 4(M - r) + 2 < 4M.
+\end{equation}
+Since any permutation gate on $n$ qubits with order $2^m$ must have a cycle of length $2^m \le 2^n$, we have $m_{\max}^{\mathrm{perm}}(n, 3) \le m_{\max}^{\mathrm{perm}}(n, \infty) \le n$, proving $m_{\max}^{\mathrm{perm}}(n, 3) = \Theta(n)$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig2_scaling_breakthrough.pdf}
+  \caption{\textbf{Exponential bypass of the Clifford controlled-jump barrier.} \textbf{(a)} Exact Pauli periodicity $m(U)$ versus target qubit count $n$: our closed-form $\cC_3$ family $U_M$ grows linearly ($m > n/9$, optimal $\Theta(n)$ for permutations) and strictly surpasses Xu and Wang's optimal Clifford ceiling $\lceil \log_2(2n)\rceil$ starting at $n=16$ qubits ($m(U_5)=6 > 5$). \textbf{(b)} Target qubits $n$ required to catalyze the logical phase gate $Z^{1/2^M}$ inside $\cC_\infty$: Clifford targets require $n \ge 2^{M-2}+1$ qubits whereas $U_M \in \cC_3$ requires $n_M < 9M$ qubits (e.g., $257$ vs.\ $2.75 \times 10^{11}$ qubits at $M=40$).}
+  \label{fig:scaling}
+\end{figure}
+
+\subsection{Catalyzed Logical Phase Gates and Connection to Open Problem~3}
+
+In Section~4 of~\cite{XW26}, Xu and Wang propose synthesizing a logical $Z^{1/2^M} = \diag(1, e^{i\pi/2^M})$ gate by preparing an eigenstate $|\psi_M\rangle$ of a Pauli-periodic gate $U$ with eigenvalue $e^{i\pi/2^M}$ via logical quantum phase estimation (QPE) and executing a single application of $CU$ to kick back the phase. Using our level-$3$ family $U_M \in \cC_3(n_M) \cap \cT_{n_M}$:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item On every initial basis state $x \in \F_2^{n_M}$, the leading Mahler term of the final Read coordinate remains $\binom{t}{2^M+1}$ (with coefficient~$1$); thus $U_M^{2^M}(x) = x$ would imply $U_M^{2^M}(U_M(x)) = U_M(x)$, contradicting Lemma~\ref{lem:mahler}(4). Hence every computational-basis orbit of $U_M$ has exact length $2^{M+1}$, and the discrete Fourier state
+  \begin{equation}
+    |\psi_M\rangle := \frac{1}{\sqrt{2^{M+1}}} \sum_{t=0}^{2^{M+1}-1} e^{-i\pi t / 2^M}\, |U_M^t(0^{n_M})\rangle
+  \end{equation}
+  satisfies $U_M |\psi_M\rangle = e^{i\pi/2^M} |\psi_M\rangle$ and $C(U_M)(|\phi\rangle \otimes |\psi_M\rangle) = (Z^{1/2^M}|\phi\rangle) \otimes |\psi_M\rangle$.
+  \item Unlike LFSR-based periodic Cliffords of period $2^n - 1$ whose controlled versions exit $\cC_\infty$~\cite[Sec.~5]{XW26}, both $C(U_M)$ and every controlled power $C(U_M^{2^q})$ used in logical QPE remain strictly inside $\cC_\infty(n_M + 1)$ (since $U_M^{2^q} \in \cT_{n_M}$).
+  \item By the distribution law $C(UV) = C(U)C(V)$, $C(U_M)$ decomposes directly into $K_M < 4M$ triply-controlled-$X$ ($C^3 X$) gates, at most $5M$ Toffoli gates, and $1$ CNOT gate---an exact Clifford+$T$ circuit with $O(M)$ qubits and $O(M)$ $T$-count (Table~\ref{tab:scaling}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$M$ & $r(M)$ & Toffolis $K_M$ & Qubits $n_M$ & Exact $m(U_M)$ & Clifford $\max m(n_M)$ & Clifford $n$ for $Z^{1/2^M}$ \\
+\midrule
+$4$   & $3$  & $4$    & $11$   & $5$   & $5$  & $5$ \\
+$5$   & $4$  & $6$    & $16$   & $\mathbf{6}$  & $5$  & $9$ \\
+$6$   & $4$  & $8$    & $21$   & $\mathbf{7}$  & $6$  & $17$ \\
+$7$   & $4$  & $10$   & $25$   & $\mathbf{8}$  & $6$  & $33$ \\
+$8$   & $5$  & $14$   & $34$   & $\mathbf{9}$  & $7$  & $65$ \\
+$15$  & $6$  & $34$   & $80$   & $\mathbf{16}$ & $8$  & $8{,}193$ \\
+$40$  & $8$  & $128$  & $257$  & $\mathbf{41}$ & $10$ & $2.75 \times 10^{11}$ \\
+$50$  & $8$  & $148$  & $341$  & $\mathbf{51}$ & $10$ & $2.81 \times 10^{14}$ \\
+$100$ & $9$  & $310$  & $714$  & $\mathbf{101}$ & $11$ & $3.17 \times 10^{29}$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Explicit resource comparison between $U_M \in \cC_3(n_M)$ and optimal Cliffords.} Strict superiority in Pauli periodicity begins at $n=16$ qubits ($M=5$), and qubit savings for catalyzed $Z^{1/2^M}$ inside $\cC_\infty$ grow exponentially in~$M$.}
+\label{tab:scaling}
+\end{table}
+
+\begin{remark}[Cubic-degree permutations with linear hierarchy level]
+In connection with Xu and Wang's Open Problem~3 (QIQCOP \texttt{op\_422d240a5f2cb7da}), Proposition~8 of~\cite{XW26} constructed quadratic permutation gates ($\deg \pi, \deg \pi^{-1} \le 2$) reaching level $\Theta(\log n)$. Because $\mu_M$ is a commuting Toffoli layer and $\phi_M$ is linear, both $U_M$ and $U_M^{-1} = \mu_M \circ \phi_M^{-1}$ have coordinate degree~$2$, and therefore both $C(U_M)$ and $C(U_M)^{-1}$ have coordinate degree~$3$ while achieving linear Clifford-hierarchy level $\ell_{n_M+1}(C(U_M)) = \Omega(n_M)$.
+\end{remark}
+
+% =============================================================================
+\section{Formal Verification in Lean~4 and Independent Checks}
+% =============================================================================
+
+To eliminate any possibility of overlooked phase edge cases, sign errors, or combinatorial gaps, we formalized every core algebraic, group-theoretic, matrix-order, Mahler--Lucas, and divided-power theorem in standalone Lean~4 (\texttt{v4.33.1}) with zero external dependencies (zero Mathlib), zero \texttt{sorryAx}, and zero \texttt{native\_decide} (\texttt{Lean.ofReduceBool} / \texttt{Lean.trustCompiler}). Table~\ref{tab:lean} summarizes the verified theorem inventory.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{@{}llp{5.5cm}@{}}
+\toprule
+Lean~4 Module & Key Certified Theorems & Formalized Content \\
+\midrule
+\texttt{AbstractHierarchy.lean} & \texttt{controlled\_collapse\_m1} & $L(n,k,1) \le k+1$ for all $k \ge 2$ \\
+ & \texttt{ascending\_central\_series\_in\_ch} & Ascending central series $\implies \cC_\infty$ \\
+ & \texttt{tensor\_factor\_descent} & $A \otimes B \in \cC_r \implies A \in \cC_r$ ($r \ge 2$) \\
+\midrule
+\texttt{UnitriangularGroup.lean} & \texttt{inFilt\_act\_and\_diff} & $2^n$-step $\cT_n$-invariant filtration $W_j$ \\
+ & \texttt{ztperm\_series}, & $\cG_n \subseteq \cC_{2^{n+1}+1}(n)$ for all $n \in \N$ \\
+ & \texttt{signed\_unitri\_in\_hierarchy} & \\
+ & \texttt{controlled\_unitri\_in\_hierarchy} & $C(\pi) \in \cC_\infty(n+1)$ for all $\pi \in \cT_n$ \\
+\midrule
+\texttt{DihedralUnbounded.lean} & \texttt{matJ1\_sq}, \texttt{matJ2\_sq}, \texttt{dihedral\_BA\_sq} & $J_1^2 = J_2^2 = (BA)^2 = I$ for all $r$ \\
+ & \texttt{matB\_pow2\_eq\_id\_iff}, & $B^{2^t} = I \iff r \le 2^t$ for all $r \ge 1$ \\
+ & \texttt{matB2\_pow2\_eq\_id\_iff} & \\
+\midrule
+\texttt{MahlerLinearC3.lean} & \texttt{lucas\_mod2}, \texttt{lucas\_disjoint\_sum} & Full Lucas theorem mod~$2$ \\
+ & \texttt{mahler\_product\_disjoint}, & Exact Mahler dynamics (Lemma~\ref{lem:mahler}) \\
+ & \texttt{mahler\_integrate\_*} & \\
+ & \texttt{non\_pauli\_shift\_at\_pow2} & Strict non-Pauli lower bound at $2^M$ \\
+ & \texttt{linear\_qubit\_bound}, & Validity and $n_M < 9M$ for all $M \ge 4$ \\
+ & \texttt{mahler\_linear\_chain\_valid} & \\
+\midrule
+\texttt{HRT26\_DividedPowers.lean} & \texttt{hrt26\_m\_exact\_k1\_to\_20} & Exact $m(U_k)$ for all $1 \le k \le 20$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Standalone Lean~4 (\texttt{v4.33.1}) formalization inventory.} All modules compile cleanly with zero warnings; \texttt{MainTheorems.lean} audits every theorem via \texttt{\#print axioms}, confirming only standard Lean core axioms (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}).}
+\label{tab:lean}
+\end{table}
+
+In addition, \texttt{scripts/verify\_all.py} (executed under \texttt{python -W error}) independently verifies:
+(i)~dense all-Pauli strict-phase checks of $L(1,k,1) = k+1$ for $k=2,3,4,5$ (both $U^2 = I$ and $U^2 = iI$);
+(ii)~exact $\F_2$ orders of $B$ for $r=2..32$, exact all-Pauli monomial checks of $V_r, V_r^2, C(V_r)$ for $r=2..5$, and dense all-Pauli checks of $\widetilde{V}^{(k)}$ for $k=3,4$;
+(iii)~exact combinatorial validity of $U_M$ for all $M \in [4, 2000]$, bit-level circuit simulation of $U_M$ for $M=4..8$ ($n=11..34$ qubits, periods $32..512$, crossover at $n=16$), direct all-Pauli $\cC_3$ verification of the base $5$-qubit bipartite circuit, and catalyzed eigenstate verification for $M=4,5$; and
+(iv)~direct $7$-qubit $U_3$ and $15$-qubit $U_4$ circuit checks matching the divided-power periodicities for $k=1..20$.
+
+% =============================================================================
+\section{Discussion and Remaining Open Questions}
+% =============================================================================
+
+Our theorems settle the boundedness dichotomy of $L(n,k,m)$ across every $(k,m)$ and establish linear Pauli periodicity $m_{\max}(n,3) = \Omega(n)$ at level~$3$, leaving three crisp quantitative questions for future work:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Exact growth rate of $L(n,3,2)$:} Our dihedral family $V_r$ establishes $L(n,3,2) = \Omega(\log n)$, whereas allowing $m$ to grow linearly with $n$ yields $\ell_{n+1}(C(U_M)) = \Omega(n)$ at $k=3$. Can $L(n,3,2)$ itself grow super-logarithmically (e.g., $\Omega(n)$) while holding $m(U) = 2$ fixed?
+  \item \textbf{Sharp constants and non-permutation ceiling for $m_{\max}(n,3)$:} For permutation gates in $\cC_3(n)$, Theorem~\ref{thm:linear-c3} gives $n/9 < m_{\max}^{\mathrm{perm}}(n,3) \le n$ (greedy Mahler chains empirically reach $m \approx n/8.9$ up to $n = 9002$). What is the exact leading constant $\lim_{n \to \infty} m_{\max}^{\mathrm{perm}}(n,3)/n$, and can non-permutation gates in $\cC_3(n)$ under phase-normalized periodicity exceed~$n$?
+  \item \textbf{Complexity of bounded-degree permutations (Open Problem~3 of~\cite{XW26}):} Our controlled Mahler gates $C(U_M)$ have cubic coordinate maps yet reach linear hierarchy level~$\Omega(n)$. Does deciding $\ell_n(U_\pi)$ from quadratic or cubic ANF descriptions admit a polynomial-time algorithm?
+\end{enumerate}
+
+{\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{GC99}
+D.~Gottesman and I.~L. Chuang,
+``Demonstrating the viability of universal quantum computation using teleportation and single-qubit operations,''
+\emph{Nature} \textbf{402}, 390--393 (1999).
+
+\bibitem{CGK17}
+S.~X. Cui, D.~Gottesman, and A.~Krishna,
+``Diagonal gates in the Clifford hierarchy,''
+\emph{Phys. Rev. A} \textbf{95}, 012329 (2017),
+\href{https://arxiv.org/abs/1608.06596}{arXiv:1608.06596}.
+
+\bibitem{And24}
+J.~T. Anderson,
+``On groups in the qubit Clifford hierarchy,''
+\emph{Quantum} \textbf{8}, 1370 (2024),
+\href{https://arxiv.org/abs/2212.05398}{arXiv:2212.05398}.
+
+\bibitem{AW24}
+J.~T. Anderson and M.~Weippert,
+``Controlled gates in the Clifford hierarchy,''
+\href{https://arxiv.org/abs/2410.04711}{arXiv:2410.04711} (2024, v3 2025).
+
+\bibitem{SDK26}
+S.~Surti, L.~Daguerre, and I.~H. Kim,
+``Efficient simulation of logical magic state preparation protocols,''
+\emph{PRX Quantum} \textbf{7}, 020329 (2026),
+\href{https://arxiv.org/abs/2512.23799}{arXiv:2512.23799}.
+
+\bibitem{HRT26}
+Z.~He, L.~Robitaille, and X.~Tan,
+``Characterization of permutation gates in the third level of the Clifford hierarchy,''
+in \emph{21st Conference on the Theory of Quantum Computation, Communication and Cryptography (TQC 2026)},
+LIPIcs \textbf{389}, 2:1--2:17 (2026),
+\href{https://arxiv.org/abs/2510.04993}{arXiv:2510.04993}.
+
+\bibitem{XW26}
+Y.~Xu and X.~Wang,
+``Controlled jump in the Clifford hierarchy,''
+\href{https://arxiv.org/abs/2602.22201}{arXiv:2602.22201} (2026).
+
+\bibitem{dSL26}
+N.~de Silva and O.~Lautsch,
+``The generalised semi-Clifford conjecture is false,''
+\href{https://arxiv.org/abs/2609.11903}{arXiv:2609.11903} (2026).
+
+\end{thebibliography}
+}
+
+\end{document}
