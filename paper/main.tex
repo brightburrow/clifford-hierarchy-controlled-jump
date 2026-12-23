@@ -38,22 +38,22 @@
 \title{\bfseries Sharp Controlled-Jump Phase Transition and Linear Pauli Periodicity\\ in the Qubit Clifford Hierarchy}
 \author{BrightBurrow Labs\\
 \small\href{https://brightburrowlabs.com}{https://brightburrowlabs.com} \;\textbar\; \href{mailto:research@brightburrowlabs.com}{research@brightburrowlabs.com}}
-\date{December 2026}
+\date{December 2026 (v1.1.0)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We resolve both Open Problem~1 (QIQCOP \texttt{op\_e432fc5ff73e63be}) and Open Problem~2 of Xu and Wang (\emph{Controlled jump in the Clifford hierarchy}, arXiv:2602.22201, 2026), establishing a sharp boundedness phase transition for controlled non-Clifford gates and an exponential separation in Pauli periodicity between levels~$2$ and~$3$ of the qubit Clifford hierarchy.
+We resolve Open Problem~2 affirmatively and establish a sharp, phase-normalized boundedness phase transition for Open Problem~1 (QIQCOP \texttt{op\_e432fc5ff73e63be}) of Xu and Wang (\emph{Controlled jump in the Clifford hierarchy}, arXiv:2602.22201, 2026), demonstrating an exponential separation in Pauli periodicity between levels~$2$ and~$3$ of the qubit Clifford hierarchy and breaking the exponential qubit overhead highlighted in Xu and Wang's subsequent catalyst-cultivation work (arXiv:2606.27358).
 
 Let $L(n,k,m) := \max\{\ell_{n+1}(CU) : U \in \cC_k(n),\, m(U)=m,\, CU \in \cC_\infty(n+1)\}$ denote the highest Clifford-hierarchy level attainable by coherently controlling an $n$-qubit target at level~$k$ with strict Pauli periodicity $m(U) = \min\{t \ge 0 : U^{2^t} \in \cP_n\}$ (phases in $\{\pm 1, \pm i\}$).
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item \textbf{Exact collapse at $m=1$:} For every $k \ge 2$ and every $n \ge 1$, $L(n,k,1) = k + 1$. Thus Pauli-periodic involutions ($U^2 \in \cP_n$) never gain more than a single level under coherent control, independently of~$n$.
-  \item \textbf{Sharp unboundedness for all $k \ge 3$ and $m \ge 2$:} For every $k \ge 3$ and every $m \ge 2$, $L(n,k,m)$ is unbounded as $n \to \infty$. Specifically, an explicit depth-$3$ dihedral permutation family $V_r \in \cC_3(r+1)$ satisfies $V_r^4 = I$, $m(V_r)=2$, $C(V_r) \in \cC_\infty(r+2)$, and $\ell_{r+2}(C(V_r)) \ge \lceil \log_2 r \rceil + 3 \to \infty$; tensoring with pure permutations extends this unboundedness to all $k \ge 3$, $m \ge 2$ under both strict and phase-normalized periodicity.
-  \item \textbf{Nilpotency criterion and resolution of the HRT26 dichotomy:} Every strictly lower-unitriangular permutation $\pi \in \cT_n$ lies inside a finite $2$-group $\cG_n \supseteq \cP_n$ with an explicit ascending central series of length~$2^{n+1}$, forcing $U_\pi \in \cC_\infty(n)$ and $C(U_\pi) \in \cC_\infty(n+1)$ unconditionally. In particular, for the He--Robitaille--Tan staircase family $U_k \in \cC_3(2^k-1)$ ($k \ge 3$), $C(U_k) \in \cC_\infty(2^k)$ and $\ell_{2^k}(C(U_k)) \ge k + 2$ for all $k \ge 3$.
-  \item \textbf{Linear Pauli periodicity at level~$3$ and exponential bypass of Clifford overhead:} Answering Open Problem~2 affirmatively at the very first non-Clifford level $k=3$, we construct a closed-form bipartite commuting-Toffoli circuit family $U_M \in \cC_3(n_M) \cap \cT_{n_M}$ ($M \ge 4$) on $n_M < 9M$ qubits with exact Pauli periodicity $m(U_M) = M + 1$, giving $m_{\max}^{\mathrm{perm}}(n,3) > n/9 + 2$ for all $n \ge 11$ (asymptotically optimal $\Theta(n)$ among permutation gates) and $\ell_{n_M+1}(C(U_M)) \ge M + 3 = \Omega(n)$. This strictly beats Xu and Wang's optimal Clifford bound $\lceil \log_2(2n)\rceil$ starting at $n=16$ qubits ($m(U_5)=6 > 5$) and reduces the qubit overhead for catalyzed logical phase gates $Z^{1/2^M}$ inside $\cC_\infty$ from exponential ($n \ge 2^{M-2}+1$) to linear ($n < 9M$) with $O(M)$ exact Clifford+$T$ gates.
+  \item \textbf{Linear Pauli periodicity at level~$3$ and exponential bypass of Clifford overhead (Open Problem~2):} Answering Open Problem~2 affirmatively at the very first non-Clifford level $k=3$, we construct a closed-form bipartite commuting-Toffoli circuit family $U_M \in \cC_3(n_M) \cap \cT_{n_M}$ ($M \ge 4$, Toffoli depth~$1$) on $n_M < 9M$ qubits with exact Pauli periodicity $m(U_M) = M + 1$, giving $m_{\max}^{\mathrm{perm}}(n,3) > n/9 + 2$ for all $n \ge 11$ (asymptotically optimal $\Theta(n)$ among permutation gates) and $\ell_{n_M+1}(C(U_M)) \ge M + 3 = \Omega(n)$. This strictly beats Xu and Wang's optimal Clifford ceiling $\lceil \log_2(2n)\rceil$ starting at $n=16$ qubits ($m(U_5)=6 > 5$), reduces the qubit count for catalyzed logical phase gates $Z^{1/2^M}$ inside $\cC_\infty$ from exponential ($n \ge 2^{M-2}+1$) to linear ($n < 9M$) with $O(M)$ exact Clifford+$T$ gates, and produces cubic-degree permutations $C(U_M), C(U_M)^{-1}$ at linear level $\Omega(n)$ (advancing Open Problem~3 / \texttt{op\_422d240a5f2cb7da}).
+  \item \textbf{Exact collapse at $m=1$:} For every $k \ge 2$ and every $n \ge 1$, $L(n,k,1) = k + 1$.
+  \item \textbf{Sharp phase-normalized unboundedness for all $k \ge 3$ and $m \ge 2$:} An explicit depth-$3$ dihedral permutation family $V_r \in \cC_3(r+1)$ satisfies $V_r^4 = I$, $m(V_r)=2$, $C(V_r) \in \cC_\infty(r+2)$, and $\ell_{r+2}(C(V_r)) \ge \lceil \log_2 r \rceil + 3 \to \infty$; tensoring with pure permutations $W_m$ extends unboundedness to all $k \ge 3$, $m \ge 2$ under both strict and phase-normalized (projective) periodicity.
+  \item \textbf{Nilpotency criterion, HRT26 dichotomy, and exact $m(U_k)$:} Every strictly lower-unitriangular permutation $\pi \in \cT_n$ lies inside a finite $2$-group $\cG_n \subseteq \cC_{2^{n+1}+1}(n) \subseteq \cC_\infty(n)$, forcing $C(U_\pi) \in \cC_\infty(n+1)$ unconditionally. Thus $C(U_k) \in \cC_\infty(2^k)$ and $\ell_{2^k}(C(U_k)) \ge k + 2$ for all He--Robitaille--Tan staircase gates $U_k$ ($k \ge 3$), whose exact divided-power periodicities $m(U_k)$ we certify for all $1 \le k \le 20$.
 \end{enumerate}
-All core algebraic, group-theoretic, combinatorial, and divided-power theorems are machine-checked in standalone Lean~4 (\texttt{v4.33.1}, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}) and corroborated by an independent strict Python verification suite.
+\emph{Note on prior concurrent work:} Seven days prior to our v1.0.0 release, Eriksson (Zenodo, doi:10.5281/zenodo.25292329, 16~Dec.~2026) independently established the boundedness phase transition of Open Problem~1, the exact single-qubit ceiling $L(1,k,m)=\max(k+1,m+2)$, and the Sylow-$2$ resolution of the HRT26 dichotomy; our distinct contributions are the resolution of Open Problem~2, the cubic-degree $\Omega(n)$ family for Open Problem~3, the half-size ($r+1$ vs.\ $2r+1$) and strictly phase-normalized pure-permutation lift on Open Problem~1, and exact divided-power periodicities $m(U_k)$. All core theorems are machine-checked in standalone Lean~4 (\texttt{v4.33.1}, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}) and corroborated by an independent strict Python suite.
 \end{abstract}
 
 % =============================================================================
@@ -143,6 +143,9 @@ For every integer $M \ge 4$, let $r(M) := \min\{r \ge 3 : 2^{r-2} \ge M - r + 1\
 \end{enumerate}
 In particular, $m_{\max}(n,3) = \Omega(n)$ (and $m_{\max}^{\mathrm{perm}}(n,3) = \Theta(n)$, asymptotically optimal up to a constant factor since every $2$-power permutation of $\{0,1\}^n$ has order $\le 2^n$). The family strictly outperforms the optimal Clifford bound $m_{\max}(n,2) = \lceil \log_2(2n)\rceil$ starting at $n = 16$ qubits ($M=5$: $m(U_5)=6 > 5$, $\ell_{17}(C(U_5)) \ge 8 > 7$).
 \end{theorem}
+
+\paragraph{Relation to concurrent work.}
+Seven days prior to our initial v1.0.0 release, L.~Eriksson~\cite{Eri26} independently established the boundedness phase transition of Open Problem~1 ($L(n,k,1) = k+1$ versus unboundedness for all $k \ge 3, m \ge 2$), the exact single-qubit ceiling $L(1,k,m) = \max(k+1,m+2)$, and the Sylow-$2$ resolution of the HRT26 $C(U_k)$ dichotomy. Beyond independent verification of those results, our work contributes: (i)~the first affirmative resolution of Xu and Wang's Open Problem~2 via closed-form level-$3$ linear-periodicity circuits $U_M$ on $n_M < 9M$ qubits (Theorem~\ref{thm:linear-c3}), directly addressing the exponential $O(2^b)$ catalyst qubit overhead also highlighted in~\cite{XW26b}; (ii)~cubic-degree permutations $C(U_M), C(U_M)^{-1}$ reaching linear hierarchy level $\Omega(n)$ for Open Problem~3 (Remark~10); (iii)~on Open Problem~1, a half-size ($r+1$ vs.\ $2r+1$ qubits) depth-$3$ dihedral family $V_r$ together with a pure-permutation tensor lift $V_r \otimes W_m$ proving unboundedness for every $k \ge 3, m \ge 2$ under both strict and phase-normalized periodicity (whereas multiplying by a scalar global phase $e^{i\pi/2^{m+1}}$ collapses back to $m=2$ after phase normalization); and (iv)~exact Lean-certified divided-power periodicities $m(U_k)$ for all $1 \le k \le 20$ (Remark~7).
 
 % =============================================================================
 \section{Finite Nilpotency and Strictly Lower-Unitriangular Permutations in $\cC_\infty$}
@@ -410,6 +413,8 @@ In Section~4 of~\cite{XW26}, Xu and Wang propose synthesizing a logical $Z^{1/2^
   \item By the distribution law $C(UV) = C(U)C(V)$, $C(U_M)$ decomposes directly into $K_M < 4M$ triply-controlled-$X$ ($C^3 X$) gates, at most $5M$ Toffoli gates, and $1$ CNOT gate---an exact Clifford+$T$ circuit with $O(M)$ qubits and $O(M)$ $T$-count (Table~\ref{tab:scaling}).
 \end{enumerate}
 
+In a subsequent cultivation study~\cite{XW26b}, Xu and Wang explicitly identified reducing the $O(2^M)$ logical-qubit footprint of Clifford catalysts as their central open problem and noted the modular adder on $\Z_{2^M}$ as a linear-qubit alternative. Whereas an $M$-bit modular adder lies at Clifford-hierarchy level $\Theta(M)$, our family $U_M$ achieves the same linear qubit scaling $n_M < 9M$ already at the lowest non-Clifford level $\cC_3$ with Toffoli depth~$1$ (a single commuting layer $\mu_M$ followed by depth-$2$ CNOTs). We note the corresponding preparation trade-off: because $U_M \in \cC_3 \setminus \cC_2$, verifying $|\psi_M\rangle$ via logical QPE requires fault-tolerant Toffoli/CCZ eigenphase checks (e.g., on codes supporting transversal non-Clifford gates) rather than Clifford-only checks.
+
 \begin{table}[t]
 \centering
 \small
@@ -488,7 +493,7 @@ In addition, \texttt{scripts/verify\_all.py} (executed under \texttt{python -W e
 
 Our theorems settle the boundedness dichotomy of $L(n,k,m)$ across every $(k,m)$ and establish linear Pauli periodicity $m_{\max}(n,3) = \Omega(n)$ at level~$3$, leaving three crisp quantitative questions for future work:
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-  \item \textbf{Exact growth rate of $L(n,3,2)$:} Our dihedral family $V_r$ establishes $L(n,3,2) = \Omega(\log n)$, whereas allowing $m$ to grow linearly with $n$ yields $\ell_{n+1}(C(U_M)) = \Omega(n)$ at $k=3$. Can $L(n,3,2)$ itself grow super-logarithmically (e.g., $\Omega(n)$) while holding $m(U) = 2$ fixed?
+  \item \textbf{Exact growth rate of $L(n,3,2)$:} Our dihedral family $V_r$ (and Eriksson's Pascal--Dihedral family~\cite[Open Problem~7.1]{Eri26}) establishes $L(n,3,2) = \Omega(\log n)$, whereas allowing $m$ to grow linearly with $n$ yields $\ell_{n+1}(C(U_M)) = \Omega(n)$ at $k=3$. Can $L(n,3,2)$ itself grow super-logarithmically (e.g., $\Omega(n)$) while holding $m(U) = 2$ fixed?
   \item \textbf{Sharp constants and non-permutation ceiling for $m_{\max}(n,3)$:} For permutation gates in $\cC_3(n)$, Theorem~\ref{thm:linear-c3} gives $n/9 < m_{\max}^{\mathrm{perm}}(n,3) \le n$ (greedy Mahler chains empirically reach $m \approx n/8.9$ up to $n = 9002$). What is the exact leading constant $\lim_{n \to \infty} m_{\max}^{\mathrm{perm}}(n,3)/n$, and can non-permutation gates in $\cC_3(n)$ under phase-normalized periodicity exceed~$n$?
   \item \textbf{Complexity of bounded-degree permutations (Open Problem~3 of~\cite{XW26}):} Our controlled Mahler gates $C(U_M)$ have cubic coordinate maps yet reach linear hierarchy level~$\Omega(n)$. Does deciding $\ell_n(U_\pi)$ from quadratic or cubic ANF descriptions admit a polynomial-time algorithm?
 \end{enumerate}
@@ -536,10 +541,20 @@ Y.~Xu and X.~Wang,
 ``Controlled jump in the Clifford hierarchy,''
 \href{https://arxiv.org/abs/2602.22201}{arXiv:2602.22201} (2026).
 
+\bibitem{XW26b}
+Y.~Xu and X.~Wang,
+``Cultivating logical catalysts for fault-tolerant dyadic phase rotations,''
+\href{https://arxiv.org/abs/2606.27358}{arXiv:2606.27358} (2026).
+
 \bibitem{dSL26}
 N.~de Silva and O.~Lautsch,
 ``The generalised semi-Clifford conjecture is false,''
 \href{https://arxiv.org/abs/2609.11903}{arXiv:2609.11903} (2026).
+
+\bibitem{Eri26}
+L.~Eriksson,
+``A sharp boundedness phase transition for controlled gates in the Clifford hierarchy,''
+Zenodo, \href{https://doi.org/10.5281/zenodo.25292329}{doi:10.5281/zenodo.25292329} (16~December 2026).
 
 \end{thebibliography}
 }
